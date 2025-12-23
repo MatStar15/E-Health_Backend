@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Study - Post-Game</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+    <style>
+        .survey-step { display: none; }
+        .survey-step.active { display: block; }
+        .question-block { margin-bottom: 15px; }
+
+        /* Styling for the Debrief Letter */
+        .debrief-letter {
+            background-color: #fdfdfd;
+            padding: 25px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            line-height: 1.6;
+            color: #333;
+            font-size: 0.95rem;
+            text-align: left; /* Left align for readability */
+        }
+        .debrief-letter p {
+            margin-bottom: 15px;
+        }
+        .debrief-footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+            text-align: center;
+            color: #555;
+        }
+        .debrief-footer strong {
+            display: block;
+            font-size: 1.1rem;
+            color: #007bff;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div id="app-container">
+        <h1 id="header-title">Post-Game Survey</h1>
+        <form id="post-survey-form">
+
+            <div class="survey-step active" data-step="geq">
+{#                <h2>Game Engagement Questionnaire</h2>#}
+                <p>Please answer based on your recent gaming experience.</p>
+                <div id="geq-questions"></div>
+            </div>
+
+            <div class="survey-step" data-step="eheals_post">
+{#                <h2>e-HEALS (Post-Game)</h2>#}
+                <p>Please re-evaluate your experience using the Internet for health information.</p>
+                <div id="eheals-post-questions"></div>
+            </div>
+
+            <div class="survey-step" data-step="demographics">
+{#                <h2>Demographics</h2>#}
+                <div class="question-block">
+                    <label>Age:</label>
+                    <input type="number" name="age" required>
+                </div>
+                <div class="question-block">
+                    <label>Gender:</label>
+                    <select name="gender" required>
+                        <option value="">Select...</option>
+                        <option value="Female">Female</option>
+                        <option value="Male">Male</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="question-block">
+                    <label>Nationality:</label>
+                    <input type="text" name="nationality" required>
+                </div>
+                <p>In an average day, how much time do you spend using the following Social Media Apps?</p>
+                <div id="social-time-questions"></div>
+            </div>
+
+            <div class="survey-step" data-step="debrief">
+{#                <h2>Experiment Debrief</h2>#}
+
+                <div class="debrief-letter">
+                    <p>Now that you are finished with this study, we'd like to tell you a little more about this experiment.</p>
+
+                    <p>We are interested in studying how this game can help the users to develop different digital literacy skills to help prevent health misinformation online.</p>
+
+                    <p>In this investigation, some participants were given a simple version of the videogame, others were given a version with extra “Commitment” persuasion, a third group were given a version with extra “Social Norms” persuasion, and a fourth group a version with both “Commitment” and “Social Norms”.</p>
+
+                    <p>We want to measure your scores pre- and post- gaming to see if this might have helped you to filter health-related online information.</p>
+
+                    <p>If you have any questions about this study, you can contact the investigator Rodrigo Ortega (<strong>Rodrigo.OrtegaCasellas@oulu.fi</strong>); also remember all your information will be anonymized, and that you and your data are protected by the EU GDPR.</p>
+
+                    <p>Finally, we would like to ask you not to tell anyone else about what happens during this study or what the real purpose of the study is. If people come into the study with any sort of suspicions or prior expectations, it could really bias our results.</p>
+
+                    <div class="debrief-footer">
+                        <strong>Thank you for participating in our study.</strong>
+                        Online Social Influence Lab Team<br>
+                        ITEE<br>
+                        University of Oulu
+                    </div>
+                </div>
+            </div>
+
+            <div class="btn-container" style="margin-top: 20px;">
+                <button type="button" id="next-btn">Next</button>
+                <button type="submit" id="finish-btn" style="display:none;">Finish Study</button>
+            </div>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='landing.js') }}"></script>
+</body>
+</html>

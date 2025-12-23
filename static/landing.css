@@ -1,0 +1,141 @@
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: grid;
+    place-items: center;
+    min-height: 90vh;
+    background-color: #f4f4f5;
+    margin: 0;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: #fff;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    /* Widen the form to accommodate horizontal scales */
+    width: 90%;
+    max-width: 900px;
+}
+
+h2 {
+    margin: 0 0 10px;
+    text-align: center;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+button {
+    padding: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    align-self: center; /* Center the button itself */
+    min-width: 150px;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+#error-message {
+    color: #d9534f;
+    text-align: center;
+    height: 1em;
+}
+
+/* --- Survey Wizard Styles --- */
+
+.survey-step {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+.survey-step.active {
+    display: block;
+}
+
+.question-block {
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+/* Center the question text */
+.question-block p {
+    text-align: center;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+/* Horizontal and Centered Likert Scale */
+.likert-scale {
+    display: flex;
+    flex-direction: row;        /* Force horizontal layout */
+    justify-content: center;    /* Center the options in the container */
+    align-items: flex-start;    /* Align items at the top */
+    gap: 10px;                  /* Space between options */
+    width: 100%;
+}
+
+.likert-option {
+    display: flex;
+    flex-direction: column;     /* Stack Radio button on top of Label */
+    align-items: center;        /* Center align items horizontally */
+    text-align: center;         /* Center text */
+    font-size: 0.85rem;
+    flex: 1;                    /* Allow options to grow evenly */
+}
+
+.likert-option input[type="radio"] {
+    margin-bottom: 5px;
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+}
+
+/* Scroll box for Consent/GDPR texts */
+.scroll-box {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid #ccc;
+    padding: 15px;
+    background-color: #fafafa;
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
+
+.scroll-box p, .scroll-box li {
+    font-size: 0.95rem;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Responsive adjustments for small screens */
+@media (max-width: 600px) {
+    .likert-scale {
+        flex-wrap: wrap; /* Allow wrapping on mobile */
+    }
+    .likert-option {
+        min-width: 30%; /* Take up 1/3 width on mobile */
+        margin-bottom: 10px;
+    }
+}
