@@ -1,0 +1,7 @@
+/builds/
+.venv/
+.dockerignore
+data/
+.idea/
+__pycache__/
+/builds/*/game_files/

@@ -1,2 +1,0 @@
-game_files/** filter=lfs diff=lfs merge=lfs -text
-game_files/Build/game_files.wasm filter=lfs diff=lfs merge=lfs -text
