@@ -255,7 +255,7 @@ replayButton.addEventListener('click', startGame);
 startAdventureButton.addEventListener('click', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const sessionId = urlParams.get('session');
-    const name = urlParams.get('name');
-    window.location.href = `/game?name=${encodeURIComponent(name)}&session=${encodeURIComponent(sessionId)}`;
+    const version = getOrAssignVersion(); // resolves URL → cookie → random
+    window.location.href = `/v/${version}/?session=${encodeURIComponent(sessionId)}`;
 });
 drawInitialScene();

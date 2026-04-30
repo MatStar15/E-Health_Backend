@@ -1,3 +1,5 @@
+console.log("landing.js v2 loaded");
+
 // Data Definitions based on uploaded docs
 const questions5C = [
     "I am completely confident that vaccines are safe.",
@@ -17,23 +19,6 @@ const questions5C = [
     "Vaccination is a collective action to prevent the spread of diseases."
 ];
 
-const questionsCOS = [
-    "It bothers me when other people neglect my needs.",
-    "When making a decision, I take other people’s needs and feelings into account.",
-    "I’m not especially sensitive to other people’s feelings.",
-    "I don’t consider myself to be a particularly helpful person.",
-    "I believe people should go out of their way to be helpful.",
-    "I don’t especially enjoy giving others aid.",
-    "I expect people I know to be responsive to my needs and feelings.",
-    "I often go out of my way to help another person.",
-    "I believe it’s best not to get involved in taking care of other people’s personal needs.",
-    "I’m not the sort of person who often comes to the aid of others.",
-    "When I have a need, I turn to others I know for help.",
-    "When people get emotionally upset, I tend to avoid them.",
-    "People should keep their troubles to themselves.",
-    "When I have a need that others ignore, I’m hurt."
-];
-
 const questionsEHEALS = [
     "How useful do you feel the Internet is in helping you in making decisions about your health?",
     "How important is it for you to be able to access health resources on the Internet?",
@@ -48,70 +33,151 @@ const questionsEHEALS = [
 ];
 
 const questionsSMAQ = [
-    "I look at the photo albums of other users.",
+    "I look at the photos/videos of other users.",
     "I look at the profiles/pages of the users, or read through them.",
     "I look at the stories of my friends/my subscriptions.",
     "I read private messages that other users send me.",
-    "I read entries on the chronicles and personal pages of other users.",
+    "I read entries and personal pages of other users.",
     "I read through the comments on other users’ pictures.",
-    "I read the comments on my own pictures.",
-    "I look at links or video clips posted on other people’s profile pages.",
+    "I read the comments on my own photos/videos.",
+    "I look at links or photos/videos posted on other people’s profile pages.",
     "I look at the profile pages of my relatives.",
     "I look at the “newsfeed” to see the latest activities of other users.",
-    "I read entries on my own chronicle.",
+    "I read entries on my own profile page.",
     "I create events or invite users to events.",
-    "I post links or video clips myself.",
-    "I post photos of my family.",
+    "I post links or photos/videos of myself.",
+    "I post photos/videos of my family.",
     "I create groups.",
-    "I post photos.",
+    "I post photos/videos.",
     "I respond to event invitations.",
     "I create highlights."
 ];
 
+const questionsEnjoy = [
+    "This game allowed me to develop new skills",
+    "This game was pleasurable to me",
+    "I lost track of what was going on outside of the game",
+    "I felt connected with others during the game",
+    "The game made me feel happy",
+    "I felt very capable during the game",
+    "I felt challenged, but not over-challenged, during the game",
+    "I liked interacting with others during the game",
+    "The game was fun",
+    "I improved my skills while playing the game",
+    "I am good at the game",
+    "I forgot what was going on around me during the game",
+    "I lost track of time during the game",
+    "When I played the game, I thought about nothing else.",
+    "During the game I could get better at doing it.",
+    "I cooperated with others during the game",
+    "I liked playing the game",
+    "I felt challenged, but not under-challenged, during the game",
+    "The game was a shared effort with others.",
+    "I lost track of what was going on around me during the game.",
+    "I felt close to others when I played the game",
+    "I felt like I did a good job playing the game",
+    "I was proficient at playing the game.",
+    "I felt competent at playing the game",
+    "The game made me feel good."
+];
+
+// NEW: Transportation Scale – Short Form (TS-SF)
+const questionsTSSF = [
+    "I could picture myself in the scene of the events described in the narrative.",
+    "I was mentally involved in the narrative while reading it.",
+    "I wanted to learn how the narrative ended.",
+    "The narrative affected me emotionally.",
+    "While reading the narrative I had a vivid image of Wiz.",
+    "While reading the narrative I had a vivid image of the Magic World where it happened."
+];
+
+// NEW: Game Experience Questionnaire (GEQ)
 const questionsGEQ = [
-    "I would like to spend time playing the game.",
-    "My ability to perceive the environment surrounding me decreases while playing the game.",
-    "When I am playing the game, I feel as if I have experienced the context of the game in person...",
-    "I like the appearance and style of the game.",
-    "I am impatient when someone interrupts me to play the game.",
-    // ... (Add the remaining questions from GEQ doc here)
-    "The time I spend playing the game is more than I expected."
+    "I felt content",
+    "I felt skillful",
+    "I was interested in the game's story",
+    "I thought it was fun",
+    "I was fully occupied with the game",
+    "I felt happy",
+    "It gave me a bad mood",
+    "I thought about other things",
+    "I found it tiresome",
+    "I felt competent",
+    "I thought it was hard",
+    "It was aesthetically pleasing",
+    "I forgot everything around me",
+    "I felt good",
+    "I was good at it",
+    "I felt bored",
+    "I felt successful",
+    "I felt imaginative",
+    "I felt that I could explore things",
+    "I enjoyed it",
+    "I was fast at reaching the game's targets",
+    "I felt annoyed",
+    "I felt pressured",
+    "I felt irritable",
+    "I lost track of time",
+    "I felt challenged",
+    "I found it impressive",
+    "I was deeply concentrated in the game",
+    "I felt frustrated",
+    "It felt like a rich experience",
+    "I lost connection with the outside world",
+    "I felt time pressure",
+    "I had to put a lot of effort into it"
 ];
 
 const socialMediaApps = ["X (Twitter)/Bluesky", "Instagram", "Facebook", "TikTok", "Reddit"];
 
-// Helper to create Likert HTML
-// Helper to create Likert HTML
-function createLikert(questions, parentId, range, labels) {
+// Labels
+const sevenPointLabels = ['Strongly Disagree', 'Moderately Disagree', 'Slightly Disagree', 'Nor Agree nor Disagree', 'Slightly Agree', 'Moderately Agree', 'Strongly Agree'];
+const eHealsLabels =  ['Strongly Disagree', 'Disagree', 'Undecided', 'Agree', 'Strongly Agree'];
+const ehealsLabels1 = ['Not useful at all', 'Not useful', 'Unsure', 'Useful', 'Very Useful'];
+const ehealsLabels2 = ['Not important at all', 'Not important', 'Unsure', 'Important', 'Very important'];
+const ehealsLabels3 = ['Strongly Disagree', 'Disagree', 'Undecided', 'Agree', 'Strongly Agree'];
+
+const tssfLabels = ['Not at all', 'Slightly', 'Somewhat', 'Neutral', 'Quite a bit', 'Very', 'Very much'];
+const geqLabels = ['Not at all', 'Slightly', 'Moderately', 'Fairly', 'Extremely'];
+const smaqLabels = ["Never", "Rarely", "Sometimes", "Often", "Very often"];
+
+
+
+
+
+// FOR GENERATING QUESTION DYNAMICALLY
+
+function createLikert(questions, parentId, range, labels, startIndex = 0) {
     const container = document.getElementById(parentId);
-    if(!container) return;
+    if (!container) return;
 
     questions.forEach((q, index) => {
+        const actualIndex = startIndex + index;
         const qDiv = document.createElement('div');
         qDiv.className = 'question-block';
-        qDiv.innerHTML = `<p>${index + 1}. ${q}</p>`;
+        qDiv.innerHTML = `<p>${actualIndex + 1}. ${q}</p>`;
 
         const scaleDiv = document.createElement('div');
         scaleDiv.className = 'likert-scale';
 
         for (let i = 1; i <= range; i++) {
-            let label = i; // Default to the number
+            let label = i;
 
             if (labels) {
-                // Logic Check: Did we provide a label for EVERY option?
                 if (labels.length === range) {
-                    label = labels[i-1]; // Use the explicit label (e.g., "Sort of")
-                }
-                // Or did we only provide Start/End anchors?
-                else {
+                    // ✅ One label per point — use all of them
+                    label = labels[i - 1];
+                } else {
+                    // Only endpoints are labelled (3-element array)
                     if (i === 1) label = labels[0];
-                    else if (i === range) label = labels[1];
+                    else if (i === range) label = labels[labels.length - 1]; // ✅ was labels[1]
+                    // middle points stay numeric
                 }
             }
 
             scaleDiv.innerHTML += `
                 <div class="likert-option">
-                    <input type="radio" name="${parentId}_${index}" value="${i}" required>
+                    <input type="radio" name="${parentId}_${actualIndex}" value="${i}" required>
                     <br>${label}
                 </div>
             `;
@@ -121,51 +187,30 @@ function createLikert(questions, parentId, range, labels) {
     });
 }
 
-// Initialize Session
-async function initSession() {
-    try {
-        const response = await fetch('/api/start_session', { method: 'POST' });
-        const data = await response.json();
-        sessionStorage.setItem('session_id', data.session_id);
-        document.getElementById('loading').style.display = 'none';
-    } catch (e) {
-        document.getElementById('error-message').textContent = "Error connecting to server.";
-    }
-}
-
-// Handle Logging Data
-async function logStepData(stepName, data) {
-    const sessionId = sessionStorage.getItem('session_id');
-    if (!sessionId) return;
-
-    await fetch('/api/log_data', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            session_id: sessionId,
-            log_entry: {
-                question: `SURVEY_${stepName}`,
-                answer: data,
-                timestamp: new Date().toISOString()
-            }
-        })
-    });
-}
 
 document.addEventListener('DOMContentLoaded', () => {
     const isPostGame = window.location.pathname.includes('post-game');
 
     if (!isPostGame) {
         initSession();
-        createLikert(questions5C, '5c-questions', 7, ['Strongly Disagree (1)', 'Strongly Agree (7)']);
-        createLikert(questionsCOS, 'cos-questions', 7, ['Extremely Uncharacteristic', 'Extremely Characteristic']);
-        createLikert(questionsEHEALS, 'eheals-questions', 5, ['Strongly Disagree (1)', 'Strongly Agree (7)']);
-
-        const smaqLabels = ["Never", "Rarely", "Sometimes", "Often", "Very often"];
+        createLikert(questions5C, '5c-questions', 7, sevenPointLabels);
+        // Q1 – "How useful..." → Not useful at all … Very Useful
+        createLikert([questionsEHEALS[0]], 'eheals-questions', 5, ehealsLabels1, 0)
+        // Q2 – "How important..." → Not important at all … Very important
+        createLikert([questionsEHEALS[1]], 'eheals-questions', 5, ehealsLabels2, 1);
+        // Q3–Q10 – knowledge/skill statements → Strongly Disagree … Strongly Agree
+        createLikert(questionsEHEALS.slice(2), 'eheals-questions', 5, ehealsLabels3, 2);
         createLikert(questionsSMAQ, 'smaq-questions', 5, smaqLabels);
     } else {
-        createLikert(questionsGEQ, 'geq-questions', 3, ['No','Sort of', 'Yes']); // Using 1=No, 2=Sort of, 3=Yes logic or just radios
-        createLikert(questionsEHEALS, 'eheals-post-questions', 5, ['Strongly Disagree (1)', 'Strongly Agree (7)']);
+        createLikert(questionsEnjoy, 'enjoy-questions', 7, sevenPointLabels);
+
+        // Render new Post-Game Scales
+        createLikert(questionsTSSF, 'tssf-questions', 7, tssfLabels);
+        createLikert(questionsGEQ, 'geq-questions', 5, geqLabels);
+
+        createLikert([questionsEHEALS[0]], 'eheals-post-questions', 5, ehealsLabels1, 0);
+        createLikert([questionsEHEALS[1]], 'eheals-post-questions', 5, ehealsLabels2, 1);
+        createLikert(questionsEHEALS.slice(2), 'eheals-post-questions', 5, ehealsLabels3, 2);
 
         // Social Media Time
         const smContainer = document.getElementById('social-time-questions');
@@ -175,6 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 div.className = 'question-block';
                 div.innerHTML = `<label>${app}</label>
                 <select name="sm_${app}" required>
+                    <option value="">Select an option</option>
                     <option value="Never">Never</option>
                     <option value="<15m">Less than 15 minutes</option>
                     <option value="15-30m">Between 15 minutes and 30 minutes</option>
@@ -201,7 +247,6 @@ document.addEventListener('DOMContentLoaded', () => {
             let valid = true;
             inputs.forEach(i => {
                 if ((i.type === 'checkbox' || i.type === 'radio') && !i.checked) {
-                    // Handle radio groups: check if at least one in group is checked
                     if (i.type === 'radio') {
                         const group = currentDiv.querySelectorAll(`input[name="${i.name}"]:checked`);
                         if (group.length === 0) valid = false;
@@ -218,13 +263,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // 2. Collect and Log Data
+            // 3. Collect and Log Data
             const formData = {};
             const allInputs = currentDiv.querySelectorAll('input, select, textarea');
             allInputs.forEach(i => {
                 if (i.type === 'radio' && i.checked) formData[i.name] = i.value;
                 if (i.type === 'checkbox' && i.checked) formData[i.id] = true;
-                if (i.type === 'text' || i.type === 'number' || i.tagName === 'SELECT') formData[i.name || i.id] = i.value;
+                if (['text', 'number', 'textarea'].includes(i.type) || i.tagName === 'SELECT' || i.tagName === 'TEXTAREA') {    formData[i.name || i.id] = i.value; }
             });
 
             await logStepData(currentDiv.dataset.step, formData);
@@ -234,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
             currentStep++;
             if (currentStep < steps.length) {
                 steps[currentStep].classList.add('active');
+                window.scrollTo(0, 0); // Reset scroll to top
                 if (currentStep === steps.length - 1) {
                     nextBtn.style.display = 'none';
                     submitBtn.style.display = 'inline-block';
@@ -245,24 +291,40 @@ document.addEventListener('DOMContentLoaded', () => {
     if (submitBtn) {
         submitBtn.addEventListener('click', async (e) => {
             e.preventDefault();
-            // Log final step
-            // ... (Similar collection logic as above for final step) ...
 
+            // Validate Final Step before Submitting
             const currentDiv = steps[currentStep];
-            const formData = {}; // Collect final step data here
-             const allInputs = currentDiv.querySelectorAll('input, select, textarea');
+            const inputs = currentDiv.querySelectorAll('input[required], select[required]');
+            let valid = true;
+            inputs.forEach(i => {
+                if ((i.type === 'checkbox' || i.type === 'radio') && !i.checked) {
+                    if (i.type === 'radio') {
+                        const group = currentDiv.querySelectorAll(`input[name="${i.name}"]:checked`);
+                        if (group.length === 0) valid = false;
+                    } else {
+                        valid = false;
+                    }
+                } else if (i.type !== 'checkbox' && i.type !== 'radio' && !i.value) {
+                    valid = false;
+                }
+            });
+
+            if (!valid) {
+                alert("Please answer all required questions.");
+                return;
+            }
+
+            const formData = {};
+            const allInputs = currentDiv.querySelectorAll('input, select, textarea');
             allInputs.forEach(i => {
                 if (i.type === 'radio' && i.checked) formData[i.name] = i.value;
-                if (i.tagName === 'SELECT') formData[i.name] = i.value;
+               if (i.tagName === 'SELECT' || i.tagName === 'TEXTAREA') formData[i.name] = i.value;
             });
             await logStepData(currentDiv.dataset.step, formData);
 
             // Redirect
             if (!isPostGame) {
-                // Redirect to Mini-game with name and session
-                // const name = document.getElementById('participant-name').value;
-                const sessionId = sessionStorage.getItem('session_id');
-                // name=${encodeURIComponent(name)}&
+                const sessionId = sessionStorage.getItem('session_id') || getCookie('session_id');
                 window.location.href = `/minigame?session=${encodeURIComponent(sessionId)}`;
             } else {
                 alert("Thank you for participating!");

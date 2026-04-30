@@ -1,6 +1,6 @@
 # app.py
 # Description: A simple Flask server to receive and store log data from a Unity WebGL game.
-from flask import Flask, request, jsonify, send_from_directory, Response, render_template
+from flask import Flask, request, jsonify, send_from_directory, Response, render_template, redirect, url_for
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 import mimetypes
@@ -13,17 +13,26 @@ import csv
 from datetime import datetime, timezone
 
 
-
 # --- Basic Flask App Setup ---
 
 # Determine the absolute path for the database file
 basedir = os.path.abspath(os.path.dirname(__file__))
-db_path = os.path.join(basedir, 'game_logs.db')
+DATA_FOLDER = os.path.join(os.path.dirname(__file__), 'data')
+
+os.makedirs(DATA_FOLDER, exist_ok=True)
+
+db_path = os.path.join(DATA_FOLDER, 'game_logs.db')
 
 mimetypes.add_type('application/wasm', '.wasm')
 mimetypes.add_type('application/octet-stream', '.unityweb')
 
-UNITY_BUILD_FOLDER = 'game_files'  # Folder where Unity WebGL build files are located
+UNITY_BUILD_FOLDER = os.path.join(basedir, 'builds')
+GAME_SUBFOLDER = 'game_files'  # index.html lives at builds/{version}/game_files/
+#  !!! When Editing this, also update the same variable in landing.js file
+
+
+VALID_VERSIONS = {1, 2,3,4}  # 1:Control, 2:Commitment.3: Social Norms, 4: mix of 2 and 3
+#NOTE: if changing this also change the array in shared.js
 
 app = Flask(__name__)
 # Enable Cross-Origin Resource Sharing (CORS) for all routes.
@@ -48,12 +57,15 @@ db = SQLAlchemy(app)
 # Define the model for a single game session.
 # Each row will represent one player's complete survey playthrough.
 class GameSession(db.Model):
-    # The default value is a function that generates a new UUID string for each new entry.
     id = db.Column(db.String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    version = db.Column(db.Integer, nullable=True)  # game version (1–4)
     logs = db.Column(db.Text, nullable=False, default='[]')
 
     def __repr__(self):
-        return f'<GameSession {self.id}>'
+        return f'<GameSession {self.id} v{self.version}>'
+
+with app.app_context():
+    db.create_all()
 
 # --- Static File Serving ---
 @app.route('/')
@@ -63,12 +75,34 @@ def serve_index():
     """
     return render_template('landing.html')
 
+# --- Helper ---
+def _get_version_dir(version: int) -> str:
+    """Returns the absolute path to a version's build folder."""
+    return os.path.join(UNITY_BUILD_FOLDER, str(version))
+
+# --- Game Files ---
 @app.route('/game')
 def serve_game():
     """
-    Serves the main Unity WebGL game page.
+    Redirects to the versioned game URL.
+    e.g. /game?version=3  →  /v/3/
+    Defaults to version 1 if no parameter is provided.
     """
-    return send_from_directory(UNITY_BUILD_FOLDER, 'index.html')
+    try:
+        version = int(request.args.get('version', 1))
+    except (ValueError, TypeError):
+        return jsonify({'error': 'Invalid version parameter'}), 400
+
+    if version not in VALID_VERSIONS:
+        return jsonify({'error': f'Unknown version. Valid versions: {sorted(VALID_VERSIONS)}'}), 404
+
+    version_dir = _get_version_dir(version)
+    if not os.path.isdir(version_dir):
+        return jsonify({'error': f'Build files for version {version} not found on server'}), 404
+
+    # Redirect so that relative asset paths in index.html resolve under /v/{version}/
+    return redirect(url_for('serve_versioned_index', version=version), code=302)
+
 
 @app.route('/minigame')
 def serve_minigame():
@@ -81,19 +115,26 @@ def serve_post_game():
     """
     return render_template('post_game.html')
 
+@app.route('/v/<int:version>/')
+def serve_versioned_index(version: int):
+    if version not in VALID_VERSIONS:
+        return jsonify({'error': 'Unknown version'}), 404
 
-@app.route('/<path:filename>')
-def serve_build_files(filename):
-    """
-    Serves all other files from the Unity build folder.
-    This includes .js, .wasm, .data, and other assets.
-    It also correctly sets the Content-Encoding header for compressed files.
-    """
-    response = send_from_directory(UNITY_BUILD_FOLDER, filename)
+    version_dir = os.path.join(_get_version_dir(version), GAME_SUBFOLDER)
+    if not os.path.isdir(version_dir):
+        return jsonify({'error': f'Build not found for version {version}'}), 404
 
-    # Check for Brotli or Gzip compressed files
-    # The server doesn't decompress them, it just tells the browser
-    # that the content is compressed.
+    return send_from_directory(version_dir, 'index.html')
+
+
+@app.route('/v/<int:version>/<path:filename>')
+def serve_versioned_build_files(version: int, filename: str):
+    if version not in VALID_VERSIONS:
+        return jsonify({'error': 'Unknown version'}), 404
+
+    version_dir = os.path.join(_get_version_dir(version), GAME_SUBFOLDER)
+    response = send_from_directory(version_dir, filename)
+
     if filename.endswith('.br'):
         response.headers['Content-Encoding'] = 'br'
     elif filename.endswith('.gz'):
@@ -101,29 +142,59 @@ def serve_build_files(filename):
 
     return response
 
+# This should not be needed
+# @app.route('/<path:filename>')
+# def serve_build_files(filename: str):
+#     """
+#     Fallback: serves non-versioned files from the root builds folder
+#     (kept for backward compatibility or shared assets).
+#     """
+#     response = send_from_directory(UNITY_BUILD_FOLDER, filename)
+#
+#     if filename.endswith('.br'):
+#         response.headers['Content-Encoding'] = 'br'
+#     elif filename.endswith('.gz'):
+#         response.headers['Content-Encoding'] = 'gzip'
+#
+#     return response
+
 
 # --- API Endpoints (Routes) ---
 
 @app.route('/api/start_session', methods=['POST'])
 def start_session():
-    """
-    Creates a new game session in the database with a UUID.
-    This should be called once when the game starts.
-    """
     try:
-        # Create a new session instance. The UUID will be generated by the model's default value.
-        new_session = GameSession(logs='[]')
+        data = request.get_json(silent=True) or {}
+        version = data.get('version')
+
+        # Validate version if provided
+        if version is not None:
+            try:
+                version = int(version)
+                if version not in VALID_VERSIONS:
+                    version = None
+            except (ValueError, TypeError):
+                version = None
+
+        new_session = GameSession(logs='[]', version=version)
         db.session.add(new_session)
         db.session.commit()
 
-        # Return the UUID of the newly created session to the game client.
-        print(f"Started new session with ID: {new_session.id}")
-        return jsonify({'session_id': new_session.id}), 201  # 201 Created
+        print(f"Started new session: {new_session.id}, version: {version}")
+        return jsonify({'session_id': new_session.id, 'version': version}), 201
     except Exception as e:
         db.session.rollback()
         print(f"Error starting session: {e}")
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/check_session', methods=['POST'])
+def check_session():
+    data = request.get_json(silent=True) or {}
+    session_id = data.get('session_id')
+    session = GameSession.query.get(session_id) if session_id else None
+    if not session:
+        return jsonify({'error': 'Session not found'}), 404
+    return jsonify({'ok': True}), 200
 
 @app.route('/api/log_data', methods=['POST'])
 def log_data():
@@ -137,6 +208,7 @@ def log_data():
 
     try:
         session_id = data['session_id']  # This will be the UUID string from the client
+        version = data.get('version')
         log_entry = data['log_entry']
 
         # Ensure log_entry is a dict. If not, wrap it so we can attach a timestamp.
@@ -156,14 +228,14 @@ def log_data():
         # Append the new log entry to the existing logs.
         # 1. Load the current logs (which is a JSON string) into a Python list.
         current_logs = json.loads(session.logs)
-        # 2. Append the new entry.
+        # 3. Append the new entry.
         current_logs.append(log_entry)
         # 3. Convert the list back to a JSON string and save it.
         session.logs = json.dumps(current_logs, indent=2)
 
         db.session.commit()
 
-        print(f"Logged data for session {session_id}: {log_entry}")
+        print(f"    [DEBUG]: Logged data for session {session_id}, Version {version} : {log_entry}")
         return jsonify({'message': 'Log received successfully'}), 200
     except Exception as e:
         db.session.rollback()
@@ -176,6 +248,7 @@ def download_data():
     A secure endpoint to download all game log data as a CSV file.
     Requires a secret key to be passed as a query parameter.
     e.g., /api/download_data?key=your-super-secret-key
+    /api/download_data?key=change-this-in-production
     """
     # 1. Security Check: Verify the provided key
     provided_key = request.args.get('key')
@@ -183,12 +256,12 @@ def download_data():
         return jsonify({'error': 'Forbidden: Invalid or missing secret key'}), 403
 
     try:
-        # 2. Prepare the CSV in memory
+        # 3. Prepare the CSV in memory
         output = io.StringIO()
         writer = csv.writer(output)
 
         # Write the CSV header
-        header = ['session_id', 'question', 'answer', 'timestamp']
+        header = ['session_id', 'version', 'question', 'answer', 'timestamp']
         writer.writerow(header)
 
         # 3. Fetch and process data
@@ -204,6 +277,7 @@ def download_data():
                 for entry in logs:
                     row = [
                         session.id,
+                        session.version,
                         entry.get('question', 'N/A'),
                         entry.get('answer', 'N/A'),
                         entry.get('timestamp', 'N/A')
@@ -223,6 +297,20 @@ def download_data():
     except Exception as e:
         print(f"Error generating CSV: {e}")
         return jsonify({'error': 'An internal server error occurred.'}), 500
+
+
+# --- Debug ---
+@app.route('/debug/builds')
+def debug_builds():
+    result = {}
+    for v in VALID_VERSIONS:
+        path = os.path.join(UNITY_BUILD_FOLDER, str(v), GAME_SUBFOLDER)
+        result[str(v)] = {
+            'expected_path': path,
+            'exists': os.path.isdir(path),
+            'index_html': os.path.isfile(os.path.join(path, 'index.html'))
+        }
+    return jsonify(result)
 
 # --- Database Initialization Command ---
 
